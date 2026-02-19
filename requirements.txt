@@ -1,0 +1,19 @@
+# Cinema Comfy - Autonomous Diffusion Studio
+# Backend Dependencies
+
+# Core Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+websockets==12.0
+python-multipart==0.0.6
+
+# Data Validation
+pydantic==2.5.0
+
+# HTTP Client
+requests==2.31.0
+
+# Database (SQLite included in stdlib, no external dep needed)
+
+# Environment
+python-dotenv==1.0.0

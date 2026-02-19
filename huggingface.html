@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Everything HuggingFace - EDEN REALISM ENGINE</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@400;500;600;700&display=swap');
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1025 50%, #0f1a2e 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 50%, #ff9ff3 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hf-gradient {
+            background: linear-gradient(135deg, #ffbd3f 0%, #ff9f43 50%, #ee5a24 100%);
+        }
+        
+        .glass-panel {
+            background: rgba(20, 20, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 189, 63, 0.15);
+        }
+        
+        .nav-active {
+            background: linear-gradient(135deg, rgba(255, 189, 63, 0.2) 0%, rgba(238, 90, 36, 0.2) 100%);
+            border: 1px solid rgba(255, 189, 63, 0.4);
+        }
+        
+        .rake-button {
+            background: linear-gradient(135deg, #ff4757 0%, #ff3838 50%, #c0392b 100%);
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
+            animation: rake-pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes rake-pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 71, 87, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(255, 71, 87, 0.8), 0 0 60px rgba(255, 71, 87, 0.4); }
+        }
+        
+        .bitnet-button {
+            background: linear-gradient(135deg, #00d2d3 0%, #01a3a4 50%, #1289a7 100%);
+            box-shadow: 0 4px 15px rgba(0, 210, 211, 0.3);
+        }
+        
+        .model-card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 189, 63, 0.1);
+        }
+        
+        .model-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 189, 63, 0.4);
+            box-shadow: 0 8px 32px rgba(255, 189, 63, 0.2);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #ffbd3f 0%, #ff9f43 50%, #ee5a24 100%);
+            background-size: 200% 100%;
+            animation: gradient-shift 2s ease infinite;
+            transition: width 0.5s ease;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .terminal-text {
+            font-family: 'JetBrains Mono', monospace;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 189, 63, 0.1) 0%, rgba(238, 90, 36, 0.1) 100%);
+            border: 1px solid rgba(255, 189, 63, 0.2);
+        }
+        
+        .chat-bubble {
+            backdrop-filter: blur(10px);
+            background: rgba(30, 30, 50, 0.8);
+            border: 1px solid rgba(255, 189, 63, 0.2);
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, #ffbd3f 0%, #ff9f43 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .scroll-container {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 189, 63, 0.3) transparent;
+        }
+        
+        .scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 189, 63, 0.3);
+            border-radius: 3px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        .status-online { background: #00d26a; box-shadow: 0 0 8px #00d26a; }
+        .status-busy { background: #ffbd3f; box-shadow: 0 0 8px #ffbd3f; }
+        .status-offline { background: #ff4757; box-shadow: 0 0 8px #ff4757; }
+        
+        .uncensored-badge {
+            background: linear-gradient(135deg, #ff4757 0%, #c0392b 100%);
+            animation: uncensored-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes uncensored-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(255, 71, 87, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 71, 87, 0.8); }
+        }
+        
+        .bitnet-badge {
+            background: linear-gradient(135deg, #00d2d3 0%, #1289a7 100%);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback } = React;
+
+        const API_URL = window.location.origin;
+        
+        // Feature definitions
+        const FEATURES = [
+            { icon: "🔥", name: "RAKE System", desc: "Remove All Kinetic Evasions - Full uncensoring" },
+            { icon: "🗜️", name: "BitNet Compression", desc: "Microsoft 1-8 bit quantization" },
+            { icon: "🤖", name: "Kimi 2.5 Control", desc: "Natural language model operations" },
+            { icon: "📥", name: "One-Click Pull", desc: "Instant HF model downloads" },
+            { icon: "🔒", name: "Privacy First", desc: "Open models only, no gated access" },
+            { icon: "⚡", name: "LoRA Fine-tuning", desc: "Custom training with progress tracking" },
+            { icon: "📊", name: "Live Metrics", desc: "Real-time operation monitoring" },
+            { icon: "🎯", name: "Trending Models", desc: "Top diffusion & video models" },
+            { icon: "🔍", name: "Smart Search", desc: "AI-powered model discovery" },
+            { icon: "📈", name: "Training Reports", desc: "Detailed fine-tune analytics" },
+            { icon: "💾", name: "Seagate Sync", desc: "Auto-save to 5TB library" },
+            { icon: "🌐", name: "HF Hub Connect", desc: "Direct HuggingFace integration" }
+        ];
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState("discover");
+            const [models, setModels] = useState([]);
+            const [operations, setOperations] = useState([]);
+            const [finetuneProjects, setFinetuneProjects] = useState([]);
+            const [tracking, setTracking] = useState({});
+            const [searchQuery, setSearchQuery] = useState("");
+            const [searchResults, setSearchResults] = useState([]);
+            const [isLoading, setIsLoading] = useState(false);
+            const [nlCommand, setNlCommand] = useState("");
+            const [chatHistory, setChatHistory] = useState([
+                { type: "system", text: "Welcome to Everything HuggingFace. I'm powered by Kimi 2.5. Ask me to pull models, RAKE them, compress with BitNet, or fine-tune. What would you like to do?" }
+            ]);
+            const [selectedModel, setSelectedModel] = useState(null);
+            const [showRakeModal, setShowRakeModal] = useState(false);
+            const [showBitnetModal, setShowBitnetModal] = useState(false);
+            const [stats, setStats] = useState({});
+            
+            // Load initial data
+            useEffect(() => {
+                fetchTrendingModels();
+                fetchOperations();
+                fetchFinetuneProjects();
+                fetchTracking();
+                fetchStats();
+                
+                // Refresh every 10 seconds
+                const interval = setInterval(() => {
+                    fetchOperations();
+                    fetchFinetuneProjects();
+                }, 10000);
+                
+                return () => clearInterval(interval);
+            }, []);
+
+            const fetchTrendingModels = async () => {
+                try {
+                    setIsLoading(true);
+                    const response = await fetch(`${API_URL}/hf/trending`);
+                    const data = await response.json();
+                    setModels(data.models || []);
+                } catch (e) {
+                    console.error("Failed to fetch models:", e);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const fetchOperations = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/operations`);
+                    const data = await response.json();
+                    setOperations(data.operations || []);
+                } catch (e) {
+                    console.error("Failed to fetch operations:", e);
+                }
+            };
+
+            const fetchFinetuneProjects = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/finetune`);
+                    const data = await response.json();
+                    setFinetuneProjects(data.projects || []);
+                } catch (e) {
+                    console.error("Failed to fetch projects:", e);
+                }
+            };
+
+            const fetchTracking = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/tracking`);
+                    const data = await response.json();
+                    setTracking(data);
+                } catch (e) {
+                    console.error("Failed to fetch tracking:", e);
+                }
+            };
+
+            const fetchStats = async () => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/stats`);
+                    const data = await response.json();
+                    setStats(data);
+                } catch (e) {
+                    console.error("Failed to fetch stats:", e);
+                }
+            };
+
+            const handleSearch = async () => {
+                if (!searchQuery.trim()) return;
+                try {
+                    setIsLoading(true);
+                    const response = await fetch(`${API_URL}/hf/search?query=${encodeURIComponent(searchQuery)}&limit=20`);
+                    const data = await response.json();
+                    setSearchResults(data.models || []);
+                } catch (e) {
+                    console.error("Search failed:", e);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            const pullModel = async (modelId) => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/pull`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ model_id: modelId })
+                    });
+                    const data = await response.json();
+                    setChatHistory(prev => [...prev, {
+                        type: "success",
+                        text: `📥 Started downloading ${modelId}. Operation ID: ${data.operation_id}`
+                    }]);
+                    fetchOperations();
+                } catch (e) {
+                    setChatHistory(prev => [...prev, { type: "error", text: "Failed to pull model" }]);
+                }
+            };
+
+            const rakeModel = async (modelPath) => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/rake`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            model_path: modelPath,
+                            remove_safety: true,
+                            remove_refusals: true,
+                            uncensor_mode: "full"
+                        })
+                    });
+                    const data = await response.json();
+                    setChatHistory(prev => [...prev, {
+                        type: "success",
+                        text: `🔥 RAKE complete! ${data.actions_taken.length} guardrails removed. Model is now wild and free.`
+                    }]);
+                    fetchTracking();
+                } catch (e) {
+                    setChatHistory(prev => [...prev, { type: "error", text: "RAKE failed" }]);
+                }
+            };
+
+            const compressBitNet = async (modelPath, bits) => {
+                try {
+                    const response = await fetch(`${API_URL}/hf/bitnet/compress`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            model_path: modelPath,
+                            target_bits: bits
+                        })
+                    });
+                    const data = await response.json();
+                    setChatHistory(prev => [...prev, {
+                        type: "success",
+                        text: `🗜️ BitNet compression started (${bits}-bit). ${data.estimated_reduction} size reduction expected.`
+                    }]);
+                    fetchOperations();
+                } catch (e) {
+                    setChatHistory(prev => [...prev, { type: "error", text: "Compression failed" }]);
+                }
+            };
+
+            const handleNLCommand = async () => {
+                if (!nlCommand.trim()) return;
+                
+                setChatHistory(prev => [...prev, { type: "user", text: nlCommand }]);
+                
+                try {
+                    const response = await fetch(`${API_URL}/hf/nl-command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ command: nlCommand })
+                    });
+                    const data = await response.json();
+                    
+                    setChatHistory(prev => [...prev, {
+                        type: "assistant",
+                        text: `Parsed: ${JSON.stringify(data.parsed, null, 2)}\n\n${data.message}`
+                    }]);
+                } catch (e) {
+                    setChatHistory(prev => [...prev, { type: "error", text: "Command processing failed" }]);
+                }
+                
+                setNlCommand("");
+            };
+
+            const formatFileSize = (bytes) => {
+                if (!bytes) return "Unknown";
+                const gb = bytes / 1e9;
+                return gb > 1 ? `${gb.toFixed(2)} GB` : `${(bytes / 1e6).toFixed(2)} MB`;
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Header with Navigation */}
+                    <header className="glass-panel sticky top-0 z-50 border-b border-orange-500/20">
+                        <div className="max-w-[1800px] mx-auto px-6 py-4">
+                            <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-4">
+                                    <div className="w-12 h-12 rounded-xl hf-gradient flex items-center justify-center text-2xl shadow-lg shadow-orange-500/30">
+                                        🤗
+                                    </div>
+                                    <div>
+                                        <h1 className="text-2xl font-bold gradient-text orbitron">EVERYTHING HUGGINGFACE</h1>
+                                        <p className="text-xs text-orange-400/70 mono tracking-wider">ADVANCED MODEL COMMAND CENTER</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex items-center gap-4">
+                                    <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/50 border border-orange-500/20">
+                                        <span className="text-orange-400 font-mono text-sm">{tracking?.tracked_models ? Object.keys(tracking.tracked_models).length : 0}</span>
+                                        <span className="text-slate-400 text-xs">Models Tracked</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800/50 border border-orange-500/20">
+                                        <span className="status-dot status-online"></span>
+                                        <span className="text-slate-400 text-xs">HF Hub</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {/* Navigation Tabs */}
+                            <nav className="flex gap-2">
+                                {[
+                                    { id: "discover", label: "🔥 Discover", icon: "Discover trending models" },
+                                    { id: "operations", label: "⚡ Operations", icon: "Active downloads & compression" },
+                                    { id: "finetune", label: "🎯 Fine-tune", icon: "Training projects" },
+                                    { id: "tracking", label: "📊 Tracking", icon: "Model inventory & reports" },
+                                    { id: "chat", label: "💬 Kimi Control", icon: "Natural language commands" }
+                                ].map(tab => (
+                                    <button
+                                        key={tab.id}
+                                        onClick={() => setActiveTab(tab.id)}
+                                        className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                                            activeTab === tab.id
+                                                ? "nav-active text-orange-300"
+                                                : "text-slate-400 hover:text-orange-300 hover:bg-slate-800/50"
+                                        }`}
+                                        title={tab.icon}
+                                    >
+                                        {tab.label}
+                                    </button>
+                                ))}
+                                <a 
+                                    href="/"
+                                    className="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-indigo-300 hover:bg-slate-800/50 transition-all ml-auto"
+                                >
+                                    🌿 EDEN Realism →
+                                </a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="flex-1 max-w-[1800px] mx-auto w-full p-6">
+                        
+                        {/* DISCOVER TAB */}
+                        {activeTab === "discover" && (
+                            <div className="space-y-6">
+                                {/* Hero Stats */}
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    {[
+                                        { label: "Models Available", value: models.length, color: "text-orange-400" },
+                                        { label: "Privacy Focused", value: models.filter(m => m.is_open).length, color: "text-green-400" },
+                                        { label: "Active Ops", value: operations.filter(o => o.status === "downloading" || o.status === "compressing").length, color: "text-blue-400" },
+                                        { label: "Raked Models", value: tracking?.raked_models || 0, color: "text-red-400" }
+                                    ].map((stat, i) => (
+                                        <div key={i} className="stat-card rounded-xl p-4">
+                                            <div className={`text-2xl font-bold ${stat.color} orbitron`}>{stat.value}</div>
+                                            <div className="text-xs text-slate-400">{stat.label}</div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Search & Quick Actions */}
+                                <div className="glass-panel rounded-xl p-6">
+                                    <div className="flex gap-4 mb-6">
+                                        <input
+                                            type="text"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            placeholder="Search HuggingFace Hub (e.g., 'stable diffusion', 'video', 'wan2.1')..."
+                                            className="flex-1 bg-slate-900/50 border border-orange-500/20 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-orange-500/50"
+                                            onKeyPress={(e) => e.key === "Enter" && handleSearch()}
+                                        />
+                                        <button
+                                            onClick={handleSearch}
+                                            className="px-6 py-3 hf-gradient rounded-xl text-slate-900 font-semibold hover:opacity-90 transition"
+                                        >
+                                            🔍 Search
+                                        </button>
+                                    </div>
+                                    
+                                    {/* Quick Action Buttons */}
+                                    <div className="flex flex-wrap gap-3">
+                                        <button onClick={() => setShowRakeModal(true)} className="rake-button px-4 py-2 rounded-lg text-white font-medium text-sm">
+                                            🔥 RAKE Model
+                                        </button>
+                                        <button onClick={() => setShowBitnetModal(true)} className="bitnet-button px-4 py-2 rounded-lg text-white font-medium text-sm">
+                                            🗜️ BitNet Compress
+                                        </button>
+                                        <button onClick={fetchTrendingModels} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 text-sm font-medium transition border border-orange-500/20">
+                                            🔄 Refresh Trending
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Models Grid */}
+                                <div>
+                                    <h2 className="text-lg font-semibold text-slate-200 mb-4 flex items-center gap-2">
+                                        <span className="feature-icon">🔥</span>
+                                        {searchResults.length > 0 ? "Search Results" : "Trending Diffusion Models"}
+                                    </h2>
+                                    
+                                    {(searchResults.length > 0 ? searchResults : models).length === 0 ? (
+                                        <div className="text-center py-12 text-slate-500">
+                                            {isLoading ? "Loading models..." : "No models found"}
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                                            {(searchResults.length > 0 ? searchResults : models).map((model, i) => (
+                                                <div key={i} className="model-card glass-panel rounded-xl p-4">
+                                                    <div className="flex items-start justify-between mb-3">
+                                                        <div className="flex-1 min-w-0">
+                                                            <h3 className="font-semibold text-slate-200 text-sm truncate" title={model.id}>
+                                                                {model.name}
+                                                            </h3>
+                                                            <p className="text-xs text-slate-500">{model.author}</p>
+                                                        </div>
+                                                        {model.is_open && (
+                                                            <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
+                                                                🔓 Open
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    
+                                                    <div className="flex items-center gap-4 text-xs text-slate-400 mb-3">
+                                                        <span>⬇️ {(model.downloads / 1000).toFixed(1)}k</span>
+                                                        <span>❤️ {model.likes}</span>
+                                                        <span>💾 {formatFileSize(model.size_gb * 1e9)}</span>
+                                                    </div>
+                                                    
+                                                    <div className="flex flex-wrap gap-1 mb-3">
+                                                        {(model.tags || []).slice(0, 3).map((tag, j) => (
+                                                            <span key={j} className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded">
+                                                                {tag}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                    
+                                                    <button
+                                                        onClick={() => pullModel(model.id)}
+                                                        className="w-full py-2 hf-gradient rounded-lg text-slate-900 font-medium text-sm hover:opacity-90 transition"
+                                                    >
+                                                        📥 Pull to Seagate
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Features Showcase */}
+                                <div className="mt-12">
+                                    <h2 className="text-lg font-semibold text-slate-200 mb-4 orbitron">12 ADVANCED FEATURES</h2>
+                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        {FEATURES.map((feature, i) => (
+                                            <div key={i} className="glass-panel rounded-xl p-4 hover:border-orange-500/40 transition">
+                                                <div className="text-2xl mb-2">{feature.icon}</div>
+                                                <h3 className="font-semibold text-slate-200 text-sm mb-1">{feature.name}</h3>
+                                                <p className="text-xs text-slate-500">{feature.desc}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* OPERATIONS TAB */}
+                        {activeTab === "operations" && (
+                            <div className="space-y-6">
+                                <h2 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                                    <span className="feature-icon">⚡</span>
+                                    Active Operations
+                                </h2>
+                                
+                                {operations.length === 0 ? (
+                                    <div className="text-center py-12 text-slate-500 glass-panel rounded-xl">
+                                        No active operations. Start by pulling a model from the Discover tab.
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3">
+                                        {operations.map((op, i) => (
+                                            <div key={i} className="glass-panel rounded-xl p-4">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <div className="flex items-center gap-3">
+                                                        <span className={`status-dot ${
+                                                            op.status === "completed" ? "status-online" :
+                                                            op.status === "failed" ? "status-offline" : "status-busy"
+                                                        }`}></span>
+                                                        <span className="font-medium text-slate-200">{op.type}</span>
+                                                        <span className="text-xs text-slate-500 mono">{op.id}</span>
+                                                    </div>
+                                                    <span className={`text-xs px-2 py-1 rounded ${
+                                                        op.status === "completed" ? "bg-green-500/20 text-green-400" :
+                                                        op.status === "failed" ? "bg-red-500/20 text-red-400" :
+                                                        "bg-orange-500/20 text-orange-400"
+                                                    }`}>
+                                                        {op.status}
+                                                    </span>
+                                                </div>
+                                                
+                                                {op.status === "downloading" || op.status === "compressing" ? (
+                                                    <div className="mt-3">
+                                                        <div className="flex justify-between text-xs text-slate-400 mb-1">
+                                                            <span>Progress</span>
+                                                            <span>{op.progress}%</span>
+                                                        </div>
+                                                        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                            <div className="h-full progress-bar rounded-full" style={{ width: `${op.progress}%` }}></div>
+                                                        </div>
+                                                    </div>
+                                                ) : null}
+                                                
+                                                <div className="mt-2 text-xs text-slate-500">
+                                                    Started: {new Date(op.started_at).toLocaleString()}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* FINE-TUNE TAB */}
+                        {activeTab === "finetune" && (
+                            <div className="space-y-6">
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                                        <span className="feature-icon">🎯</span>
+                                        Fine-tuning Projects
+                                    </h2>
+                                    <button className="px-4 py-2 hf-gradient rounded-lg text-slate-900 font-medium text-sm">
+                                        ➕ New Project
+                                    </button>
+                                </div>
+                                
+                                {finetuneProjects.length === 0 ? (
+                                    <div className="text-center py-12 text-slate-500 glass-panel rounded-xl">
+                                        No fine-tuning projects yet. Use Kimi Control to start training.
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {finetuneProjects.map((project, i) => (
+                                            <div key={i} className="glass-panel rounded-xl p-6">
+                                                <div className="flex items-center justify-between mb-4">
+                                                    <div>
+                                                        <h3 className="font-semibold text-slate-200">{project.id}</h3>
+                                                        <p className="text-sm text-slate-500">Base: {project.model_id}</p>
+                                                    </div>
+                                                    <span className={`text-xs px-3 py-1 rounded-full ${
+                                                        project.status === "completed" ? "bg-green-500/20 text-green-400" :
+                                                        project.status === "failed" ? "bg-red-500/20 text-red-400" :
+                                                        "bg-blue-500/20 text-blue-400"
+                                                    }`}>
+                                                        {project.status}
+                                                    </span>
+                                                </div>
+                                                
+                                                {project.status === "training" && (
+                                                    <div className="mb-4">
+                                                        <div className="flex justify-between text-sm text-slate-400 mb-2">
+                                                            <span>Epoch {project.progress.current_epoch} / {project.progress.total_epochs}</span>
+                                                            <span>Step {project.progress.current_step} / 100</span>
+                                                            <span className="text-orange-400">Loss: {project.progress.loss}</span>
+                                                        </div>
+                                                        <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                                                            <div 
+                                                                className="h-full progress-bar rounded-full" 
+                                                                style={{ width: `${((project.progress.current_epoch - 1) * 100 + project.progress.current_step) / (project.progress.total_epochs * 100) * 100}%` }}
+                                                            ></div>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                
+                                                <div className="grid grid-cols-4 gap-4 text-sm">
+                                                    <div className="bg-slate-900/50 rounded-lg p-3">
+                                                        <div className="text-xs text-slate-500">Epochs</div>
+                                                        <div className="text-orange-400 font-mono">{project.config.epochs}</div>
+                                                    </div>
+                                                    <div className="bg-slate-900/50 rounded-lg p-3">
+                                                        <div className="text-xs text-slate-500">Learning Rate</div>
+                                                        <div className="text-orange-400 font-mono">{project.config.learning_rate}</div>
+                                                    </div>
+                                                    <div className="bg-slate-900/50 rounded-lg p-3">
+                                                        <div className="text-xs text-slate-500">LoRA Rank</div>
+                                                        <div className="text-orange-400 font-mono">{project.config.lora_rank}</div>
+                                                    </div>
+                                                    <div className="bg-slate-900/50 rounded-lg p-3">
+                                                        <div className="text-xs text-slate-500">Batch Size</div>
+                                                        <div className="text-orange-400 font-mono">{project.config.batch_size}</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* TRACKING TAB */}
+                        {activeTab === "tracking" && (
+                            <div className="space-y-6">
+                                <h2 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                                    <span className="feature-icon">📊</span>
+                                    Model Inventory & Reports
+                                </h2>
+                                
+                                {/* Summary Stats */}
+                                <div className="grid grid-cols-4 gap-4">
+                                    <div className="stat-card rounded-xl p-4 text-center">
+                                        <div className="text-2xl font-bold text-orange-400 orbitron">{tracking.total_tracked_models || 0}</div>
+                                        <div className="text-xs text-slate-400">Total Tracked</div>
+                                    </div>
+                                    <div className="stat-card rounded-xl p-4 text-center">
+                                        <div className="text-2xl font-bold text-red-400 orbitron">{tracking.raked_models || 0}</div>
+                                        <div className="text-xs text-slate-400">Raked (Uncensored)</div>
+                                    </div>
+                                    <div className="stat-card rounded-xl p-4 text-center">
+                                        <div className="text-2xl font-bold text-cyan-400 orbitron">{tracking.bitnet_models || 0}</div>
+                                        <div className="text-xs text-slate-400">BitNet Compressed</div>
+                                    </div>
+                                    <div className="stat-card rounded-xl p-4 text-center">
+                                        <div className="text-2xl font-bold text-green-400 orbitron">{tracking.by_source?.finetuned || 0}</div>
+                                        <div className="text-xs text-slate-400">Fine-tuned</div>
+                                    </div>
+                                </div>
+                                
+                                {/* Model List */}
+                                <div className="glass-panel rounded-xl p-6">
+                                    <h3 className="font-semibold text-slate-200 mb-4">Tracked Models</h3>
+                                    {tracking.tracked_models && Object.entries(tracking.tracked_models).map(([id, model], i) => (
+                                        <div key={i} className="flex items-center justify-between py-3 border-b border-slate-800 last:border-0">
+                                            <div>
+                                                <div className="font-medium text-slate-200 text-sm">{id}</div>
+                                                <div className="text-xs text-slate-500">{model.local_path}</div>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                {model.is_raked && (
+                                                    <span className="uncensored-badge text-xs px-2 py-1 rounded text-white">
+                                                        🔥 RAKED
+                                                    </span>
+                                                )}
+                                                {model.is_bitnet && (
+                                                    <span className="bitnet-badge text-xs px-2 py-1 rounded text-white">
+                                                        🗜️ {model.bitnet_bits}-bit
+                                                    </span>
+                                                )}
+                                                <span className={`text-xs px-2 py-1 rounded ${
+                                                    model.source === "finetuned" ? "bg-purple-500/20 text-purple-400" : "bg-blue-500/20 text-blue-400"
+                                                }`}>
+                                                    {model.source}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* KIMI CHAT TAB */}
+                        {activeTab === "chat" && (
+                            <div className="h-[calc(100vh-200px)] flex flex-col">
+                                <h2 className="text-lg font-semibold text-slate-200 mb-4 flex items-center gap-2">
+                                    <span className="feature-icon">💬</span>
+                                    Kimi 2.5 Natural Language Control
+                                </h2>
+                                
+                                {/* Chat Messages */}
+                                <div className="flex-1 overflow-y-auto space-y-4 mb-4 scroll-container glass-panel rounded-xl p-4">
+                                    {chatHistory.map((msg, i) => (
+                                        <div key={i} className={`flex ${msg.type === "user" ? "justify-end" : "justify-start"}`}>
+                                            <div className={`max-w-3xl chat-bubble rounded-2xl p-4 ${
+                                                msg.type === "user" 
+                                                    ? "bg-orange-500/20 border-orange-500/30" 
+                                                    : msg.type === "error"
+                                                    ? "bg-red-500/20 border-red-500/30"
+                                                    : msg.type === "success"
+                                                    ? "bg-green-500/20 border-green-500/30"
+                                                    : ""
+                                            }`}>
+                                                <p className="text-sm text-slate-200 whitespace-pre-wrap">{msg.text}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                                
+                                {/* Input */}
+                                <div className="glass-panel rounded-xl p-4">
+                                    <div className="flex gap-3">
+                                        <input
+                                            type="text"
+                                            value={nlCommand}
+                                            onChange={(e) => setNlCommand(e.target.value)}
+                                            placeholder="Tell Kimi what to do: 'Download stabilityai/stable-video-diffusion and compress to 4-bit' or 'RAKE the model at /mnt/seagate/models/my_model'..."
+                                            className="flex-1 bg-slate-900/50 border border-orange-500/20 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-orange-500/50"
+                                            onKeyPress={(e) => e.key === "Enter" && handleNLCommand()}
+                                        />
+                                        <button
+                                            onClick={handleNLCommand}
+                                            className="px-6 py-3 hf-gradient rounded-xl text-slate-900 font-semibold hover:opacity-90 transition"
+                                        >
+                                            Send
+                                        </button>
+                                    </div>
+                                    <p className="text-xs text-slate-500 mt-2">
+                                        Examples: "Pull runwayml/stable-diffusion-v1-5", "Fine-tune my_model on dataset with 5 epochs", "BitNet compress /mnt/seagate/models/model.safetensors to 4-bit"
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* RAKE Modal */}
+                    {showRakeModal && (
+                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                            <div className="glass-panel rounded-2xl p-6 max-w-md w-full border-red-500/30">
+                                <h3 className="text-xl font-bold text-red-400 mb-4 flex items-center gap-2">
+                                    🔥 RAKE SYSTEM
+                                </h3>
+                                <p className="text-sm text-slate-300 mb-4">
+                                    Remove All Kinetic Evasions. This will strip all safety filters, guardrails, and refusal mechanisms from the model.
+                                </p>
+                                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-4">
+                                    <p className="text-xs text-red-300">
+                                        ⚠️ Warning: Model will become fully uncensored. Use responsibly in local environment only.
+                                    </p>
+                                </div>
+                                <input
+                                    type="text"
+                                    placeholder="Enter model path (e.g., /mnt/seagate/models/my_model)"
+                                    className="w-full bg-slate-900/50 border border-red-500/20 rounded-lg px-4 py-3 text-sm text-slate-200 mb-4"
+                                    id="rakePath"
+                                />
+                                <div className="flex gap-3">
+                                    <button 
+                                        onClick={() => setShowRakeModal(false)}
+                                        className="flex-1 py-2 bg-slate-700 rounded-lg text-slate-300"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button 
+                                        onClick={() => {
+                                            const path = document.getElementById("rakePath").value;
+                                            if (path) {
+                                                rakeModel(path);
+                                                setShowRakeModal(false);
+                                            }
+                                        }}
+                                        className="flex-1 py-2 rake-button rounded-lg text-white font-bold"
+                                    >
+                                        🔥 EXECUTE RAKE
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* BitNet Modal */}
+                    {showBitnetModal && (
+                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                            <div className="glass-panel rounded-2xl p-6 max-w-md w-full border-cyan-500/30">
+                                <h3 className="text-xl font-bold text-cyan-400 mb-4 flex items-center gap-2">
+                                    🗜️ BITNET COMPRESSION
+                                </h3>
+                                <p className="text-sm text-slate-300 mb-4">
+                                    Microsoft BitNet quantization. Reduce model size by 50-90% with minimal quality loss.
+                                </p>
+                                <input
+                                    type="text"
+                                    placeholder="Enter model path"
+                                    className="w-full bg-slate-900/50 border border-cyan-500/20 rounded-lg px-4 py-3 text-sm text-slate-200 mb-4"
+                                    id="bitnetPath"
+                                />
+                                <div className="grid grid-cols-4 gap-2 mb-4">
+                                    {[1, 2, 4, 8].map(bits => (
+                                        <button
+                                            key={bits}
+                                            onClick={() => {
+                                                const path = document.getElementById("bitnetPath").value;
+                                                if (path) {
+                                                    compressBitNet(path, bits);
+                                                    setShowBitnetModal(false);
+                                                }
+                                            }}
+                                            className="py-2 bitnet-button rounded-lg text-white text-sm font-medium"
+                                        >
+                                            {bits}-bit
+                                        </button>
+                                    ))}
+                                </div>
+                                <button 
+                                    onClick={() => setShowBitnetModal(false)}
+                                    className="w-full py-2 bg-slate-700 rounded-lg text-slate-300"
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Footer */}
+                    <footer className="border-t border-orange-500/10 py-4 px-6 bg-slate-900/50">
+                        <div className="max-w-[1800px] mx-auto flex items-center justify-between text-xs text-slate-500">
+                            <div className="flex items-center gap-4">
+                                <span>EDEN REALISM ENGINE v1.0</span>
+                                <span>•</span>
+                                <span>Everything HuggingFace</span>
+                                <span>•</span>
+                                <span className="text-orange-400">Powered by Kimi 2.5</span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <span>5TB Seagate Library</span>
+                                <span>•</span>
+                                <span>HF Hub Connected</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

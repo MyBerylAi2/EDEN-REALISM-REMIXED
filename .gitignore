@@ -1,0 +1,23 @@
+# Environment
+.env
+venv/
+__pycache__/
+*.pyc
+
+# Databases
+*.db
+*.sqlite3
+
+# Logs
+*.log
+
+# Models (large files)
+models/
+*.safetensors
+*.ckpt
+*.pth
+*.bin
+
+# OS
+.DS_Store
+Thumbs.db
